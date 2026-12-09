@@ -40,6 +40,15 @@ jobs:
         run: |
           python miuitask.py
 
+      - name: Notify on failure
+        if: failure()
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+        run: |
+          # 截取最近 30 行日志作为消息内容
+          LOG_TAIL=$(tail -n 30 logs/日志文件.log 2>/dev/null || echo "无日志文件")
+          python notify_fail.py "MIUI 自动签到失败\n\n$LOG_TAIL"
+
       - name: Show log tail
         if: always()
         run: echo "checkin job finished"
