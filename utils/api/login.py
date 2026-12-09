@@ -52,9 +52,7 @@ class Login:
             "_locale": "zh_CN",
         }
         try:
-            repo_owner = getenv("GITHUB_REPOSITORY_OWNER")
-            if repo_owner not in [None, "0-8-4"]:
-                return False
+            # fork local run: bypass GITHUB_REPOSITORY_OWNER gate
             if (
                 self.cookies != {}
                 and BaseSign(self.account).check_daily_tasks(nolog=True) != []

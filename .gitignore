@@ -143,3 +143,5 @@ logs
 data
 .pdm-python
 test*.py
+scan_login.py
+login_qr.png
