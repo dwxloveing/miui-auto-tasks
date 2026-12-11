@@ -5,6 +5,8 @@ LastEditTime: 2025-01-19 17:09:37
 LastEditors: Night-stars-1 nujj1042633805@gmail.com
 """
 
+import sys
+
 from tenacity import Retrying, stop_after_attempt
 
 from utils.api.login import Login
@@ -21,6 +23,7 @@ _conf = ConfigManager.data_obj
 def main():
     """启动签到"""
     print_info()
+    failed = False
     for account in _conf.accounts:
         try:
             for attempt in Retrying(stop=stop_after_attempt(2)):
@@ -50,13 +53,18 @@ def main():
                                 else None
                             )
                             status, reason = task_obj(account, token).sign()
-                            if not status and reason == "cookie":
-                                raise ValueError("Cookie失效")
+                            if not status:
+                                failed = True
+                                if reason == "cookie":
+                                    raise ValueError("Cookie失效")
                         user_info = sign_obj.user_info()
                         log.info(f"{user_info.title} 成长值: {user_info.point}")
         except ValueError as e:
             log.error(e)
+            failed = True
     notify_me(InterceptHandler.message)
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
